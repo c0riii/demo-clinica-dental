@@ -201,75 +201,74 @@ function esc(s){return s}
 
 async function handle(text){
   user(text);
-  const t=text.toLowerCase();
+  const t=text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
   const s=st.step;
+  const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+  // Consultas generales se aceptan desde cualquier paso, sin perderse en el flujo.
+  if(/\b(menu|volver|empezar de nuevo|reiniciar)\b/.test(t))return menu();
+  if(/\b(precio|cuesta|tarifa|coste|€|euros)\b/.test(t))
+    return bot('Precios orientativos:\n'+Object.entries(SERVICES).map(([k,v])=>`• ${k}: ${v}`).join('\n')+'\n\nLa primera visita es gratuita.',['📅 Pedir cita','Menú']);
+  if(/\b(horario|abris|abren|cerr(?:ais|an)|a que hora)\b/.test(t))
+    return bot('🕘 L–V 9:00–14:00 y 16:00–20:00\nSábados 10:00–13:00\nDomingos cerrado.',['📅 Pedir cita','Menú']);
+  if(/\b(urgencia|urgente|dolor|golpe|roto|sangr|muela)\b/.test(t))
+    return bot('🚑 Atendemos urgencias el mismo día. Llama al 983 000 000. Si tienes hinchazón en la cara o el cuello, o fiebre alta, acude a urgencias hospitalarias.',['📅 Pedir cita','Menú']);
+  if(/\b(ubicacion|donde|direccion)\b/.test(t))return bot('📍 Calle Ejemplo, 12, Valladolid.',['Menú']);
+  if(/\b(cancelar|anular)\b/.test(t)){st.step='cancel';return bot('Dime la referencia de tu cita (por ejemplo, SD-AB12C).',['Menú']);}
+  if(/\b(nada mas|eso es todo|adios|hasta luego|gracias)\b/.test(t)&&s==='idle')return bot('¡A ti! Que tengas un gran día 😁');
+  if(/\b(cita|reservar|reserva|pedir cita)\b/.test(t)&&s!=='cancel'&&s!=='confirm')return startBooking();
 
   if(s==='service'){
-    const k=Object.keys(SERVICES).find(x=>x.toLowerCase()===t)||Object.keys(SERVICES).find(x=>t.includes(x.toLowerCase().split(' ')[0]));
-    if(!k)return bot('Elige una de las opciones, por favor.',Object.keys(SERVICES));
-    st.data.servicio=k;st.step='date';
-    st.days=nextDays();
+    const k=Object.keys(SERVICES).find(x=>norm(x)===t)||Object.keys(SERVICES).find(x=>t.includes(norm(x).split(' ')[0]));
+    if(!k)return bot('No he identificado el tratamiento. Elige una opción o escribe “menú” para salir.',Object.keys(SERVICES).concat(['Menú']));
+    st.data.servicio=k;st.step='date';st.days=nextDays();
     return bot(`${k}: ${SERVICES[k]}. ¿Qué día te viene bien?`,st.days.map(fmt));
   }
   if(s==='date'){
-    const d=st.days.find(x=>fmt(x)===text);
-    if(!d)return bot('Elige uno de los días propuestos.',st.days.map(fmt));
+    const d=st.days.find(x=>norm(fmt(x))===t);
+    if(!d)return bot('No he reconocido ese día. Elige uno de la lista, o escribe “menú” para volver.',st.days.map(fmt).concat(['Menú']));
     st.data.fecha=d.toISOString().slice(0,10);st.data.fechaTxt=fmt(d);
     const tk=taken(st.data.fecha);
-    const free=SLOTS.filter(x=>d.getDay()===6?x<'13:01'&&x>='10:00':true).filter(x=>!tk.has(x));
-    if(!free.length){st.step='date';return bot('Ese día está completo. Prueba con otro.',st.days.map(fmt))}
-    st.step='time';
+    const free=SLOTS.filter(x=>d.getDay()===6?x>='10:00'&&x<='13:00':true).filter(x=>!tk.has(x));
+    if(!free.length){st.step='date';return bot('Ese día está completo. Prueba con otro.',st.days.map(fmt));}
+    st.step='time';st.slots=free;
     return bot(`Huecos libres el ${st.data.fechaTxt}:`,free);
   }
   if(s==='time'){
-    if(!/^\d{2}:\d{2}$/.test(text))return bot('Elige una hora de la lista.');
-    st.data.hora=text;st.step='name';
-    return bot('¿A nombre de quién reservo la cita?');
+    const time=t.includes(':')?t.padStart(5,'0'):(/^\d{1,2}$/.test(t)?t.padStart(2,'0')+':00':'');
+    if(!time)return bot('No he reconocido la hora. Elige un hueco de la lista, por ejemplo 10:00.',st.slots);
+    if(!st.slots.includes(time))return bot('Ese hueco no está disponible. Elige uno de estos:',st.slots);
+    st.data.hora=time;st.step='name';return bot('¿A nombre de quién reservo la cita?');
   }
   if(s==='name'){
     if(text.length<2)return bot('Dime tu nombre, por favor.');
-    st.data.nombre=text;st.step='phone';
-    return bot(`Gracias, ${text.split(' ')[0]}. ¿Un teléfono de contacto?`);
+    st.data.nombre=text;st.step='phone';return bot(`Gracias, ${text.split(' ')[0]}. ¿Un teléfono de contacto?`);
   }
   if(s==='phone'){
-    if(text.replace(/\D/g,'').length<9)return bot('Ese teléfono no parece válido (9 dígitos).');
-    st.data.tel=text;st.step='confirm';
-    const d=st.data;
-    return bot(`Revisa tu cita:\n\n🦷 ${d.servicio}\n📅 ${d.fechaTxt}\n🕐 ${d.hora}\n👤 ${d.nombre}\n📞 ${d.tel}`,['✅ Confirmar','✏️ Cambiar']);
+    if(text.replace(/\D/g,'').length<9)return bot('Ese teléfono no parece válido (necesito al menos 9 dígitos). Puedes volver atrás escribiendo “menú”.');
+    st.data.tel=text;st.step='confirm';const d=st.data;
+    return bot(`Revisa tu cita:\n\n🦷 ${d.servicio}\n📅 ${d.fechaTxt}\n🕐 ${d.hora}\n👤 ${d.nombre}\n📞 ${d.tel}`,['✅ Confirmar','✏️ Cambiar','Menú']);
   }
   if(s==='confirm'){
-    if(t.includes('confirmar')){
+    if(/\b(confirmar|si|correcto|adelante)\b/.test(t)){
       const c=JSON.parse(localStorage.getItem('citas')||'[]');
       const ref='SD-'+Math.random().toString(36).slice(2,7).toUpperCase();
-      c.push({...st.data,ref});localStorage.setItem('citas',JSON.stringify(c));
-      st={step:'idle',data:{}};
-      await bot(`¡Cita confirmada! 🎉\nReferencia: ${ref}\nTe enviaremos un recordatorio por SMS 24 h antes.`);
+      c.push({...st.data,ref});localStorage.setItem('citas',JSON.stringify(c));st={step:'idle',data:{}};
+      await bot(`¡Cita confirmada! 🎉\nReferencia: ${ref}\nEsta es una demo: no se envía ninguna notificación.`);
       return bot('¿Algo más?',['📅 Pedir cita','🕘 Horario','Nada más']);
     }
-    return startBooking();
+    if(/\b(cambiar|modificar|no|otra|empezar)\b/.test(t))return startBooking();
+    return bot('¿Confirmo la cita o prefieres cambiarla?', ['✅ Confirmar','✏️ Cambiar','Menú']);
   }
   if(s==='cancel'){
     const c=JSON.parse(localStorage.getItem('citas')||'[]');
-    const i=c.findIndex(x=>x.ref.toLowerCase()===t.trim());
-    st={step:'idle',data:{}};
-    if(i<0)return bot('No encuentro esa referencia. Revísala o llama al 983 000 000.',['📅 Pedir cita','Menú']);
-    const [x]=c.splice(i,1);localStorage.setItem('citas',JSON.stringify(c));
-    return bot(`Cita del ${x.fechaTxt} a las ${x.hora} cancelada.`,['📅 Pedir cita','Nada más']);
+    const i=c.findIndex(x=>x.ref.toLowerCase()===t.replace(/\s/g,''));
+    if(i<0)return bot('No encuentro esa referencia. Revísala o llama al 983 000 000, o escribe “menú” para salir.');
+    const [x]=c.splice(i,1);localStorage.setItem('citas',JSON.stringify(c));st={step:'idle',data:{}};
+    return bot(`Cita del ${x.fechaTxt} a las ${x.hora} cancelada.`,['📅 Pedir cita','Menú']);
   }
-
-  // intents libres
-  if(/cita|reserv|pedir/.test(t))return startBooking();
-  if(/precio|cuesta|tarifa|€|coste/.test(t))
-    return bot('Precios orientativos:\n'+Object.entries(SERVICES).map(([k,v])=>`• ${k}: ${v}`).join('\n')+'\n\nLa primera visita es gratuita.',['📅 Pedir cita','Menú']);
-  if(/horario|abr|hora|cuándo|cuando/.test(t))
-    return bot('🕘 L–V 9:00–14:00 y 16:00–20:00\nSábados 10:00–13:00\nDomingos cerrado.',['📅 Pedir cita','Menú']);
-  if(/urgen|dolor|golpe|roto|sangr|muela/.test(t))
-    return bot('🚑 Atendemos urgencias el mismo día. Llama ya al 983 000 000. Si hay hinchazón en cara o cuello o fiebre alta, acude a urgencias hospitalarias.',['📅 Pedir cita','Menú']);
-  if(/cancel|anular/.test(t)){st.step='cancel';return bot('Dime la referencia de tu cita (ej. SD-AB12C).')}
-  if(/ubic|dónde|donde|direcci/.test(t))return bot('📍 Calle Ejemplo, 12, Valladolid.',['Menú']);
-  if(/gracias|nada más|adiós|adios/.test(t))return bot('¡A ti! Que tengas un gran día 😁');
-  if(t==='menú'||t==='menu'||/hola|buenas/.test(t))return menu();
-  return bot('No te he entendido bien. Puedo ayudarte con esto:',['📅 Pedir cita','💶 Precios','🕘 Horario','🚑 Urgencia']);
+  if(/\b(hola|buenas|ayuda)\b/.test(t))return menu();
+  return bot('No he entendido eso. Puedes preguntarme por precios, horario, ubicación o urgencias; escribe “menú” para volver al inicio.',['📅 Pedir cita','💶 Precios','🕘 Horario','🚑 Urgencia','Menú']);
 }
 $('f').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value.trim();if(!v)return;$('inp').value='';handle(v)});
 </script>
