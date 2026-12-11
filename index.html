@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clínica Dental Sonrisa · Demo</title>
+<style>
+:root{--p:#0e7c86;--pd:#0a5a62;--bg:#f5fafb;--tx:#1d2b2e;--mu:#5d7276;--ac:#ffb703;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--tx);background:#fff;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+header{position:sticky;top:0;background:#fffffff2;backdrop-filter:blur(8px);border-bottom:1px solid #e3eef0;z-index:50}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-weight:800;font-size:1.2rem;color:var(--pd)}
+.logo span{color:var(--ac)}
+nav a{margin-left:22px;color:var(--mu);font-weight:500}
+nav a:hover{color:var(--p)}
+.btn{display:inline-block;background:var(--p);color:#fff;padding:12px 24px;border-radius:999px;font-weight:600;border:0;cursor:pointer;font-size:1rem;transition:.2s}
+.btn:hover{background:var(--pd);transform:translateY(-1px)}
+.btn.alt{background:#fff;color:var(--p);border:2px solid var(--p)}
+.hero{background:linear-gradient(135deg,#e6f6f7,#f5fafb);padding:80px 0}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.hero h1{font-size:2.8rem;line-height:1.15;color:var(--pd)}
+.hero p{margin:18px 0 28px;color:var(--mu);font-size:1.1rem}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .card{background:#fff;border-radius:24px;padding:36px;box-shadow:0 20px 50px #0e7c8626;text-align:center}
+.hero .card .emoji{font-size:6rem}
+.hero .card ul{list-style:none;margin-top:14px;text-align:left}
+.hero .card li{padding:6px 0;color:var(--mu)}
+.hero .card li::before{content:"✓ ";color:var(--p);font-weight:700}
+section{padding:70px 0}
+h2{font-size:2rem;color:var(--pd);text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:var(--mu);margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.svc{background:var(--bg);border-radius:var(--r);padding:26px;border:1px solid #e3eef0;transition:.2s}
+.svc:hover{transform:translateY(-4px);box-shadow:0 10px 30px #0e7c861f}
+.svc .i{font-size:2rem}
+.svc h3{margin:10px 0 6px;color:var(--pd)}
+.svc p{color:var(--mu);font-size:.95rem}
+.svc b{display:block;margin-top:10px;color:var(--p)}
+.alt-bg{background:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:20px;text-align:center}
+.stats b{display:block;font-size:2.4rem;color:var(--p)}
+.quote{background:#fff;border-radius:var(--r);padding:24px;border:1px solid #e3eef0}
+.quote p{font-style:italic;color:var(--mu)}
+.quote strong{display:block;margin-top:10px}
+.contact{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.contact div{background:var(--bg);padding:26px;border-radius:var(--r)}
+footer{background:var(--pd);color:#cfe9ec;text-align:center;padding:26px;font-size:.9rem}
+.demo-tag{background:var(--ac);color:#4a3600;text-align:center;font-size:.85rem;padding:6px;font-weight:600}
+/* CHAT */
+#fab{position:fixed;right:22px;bottom:22px;width:64px;height:64px;border-radius:50%;background:var(--p);color:#fff;font-size:1.8rem;border:0;cursor:pointer;box-shadow:0 8px 24px #0006;z-index:100;transition:.2s}
+#fab:hover{transform:scale(1.08)}
+#chat{position:fixed;right:22px;bottom:100px;width:370px;max-width:calc(100vw - 32px);height:560px;max-height:calc(100vh - 130px);background:#fff;border-radius:20px;box-shadow:0 20px 60px #0004;display:none;flex-direction:column;overflow:hidden;z-index:100}
+#chat.open{display:flex;animation:up .25s}
+@keyframes up{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.ch{background:var(--p);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.ch .av{width:38px;height:38px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:1.3rem}
+.ch small{display:block;opacity:.85;font-size:.75rem}
+.ch button{margin-left:auto;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer}
+#msgs{flex:1;overflow-y:auto;padding:16px;background:#f3f8f9;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;font-size:.93rem;white-space:pre-line;animation:up .2s}
+.m.b{background:#fff;border:1px solid #e0ecee;border-bottom-left-radius:4px;align-self:flex-start}
+.m.u{background:var(--p);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.opts{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-start}
+.opts button{background:#fff;border:1.5px solid var(--p);color:var(--p);padding:7px 14px;border-radius:999px;cursor:pointer;font-size:.88rem;font-weight:600;transition:.15s}
+.opts button:hover{background:var(--p);color:#fff}
+.typing{align-self:flex-start;color:var(--mu);font-size:.85rem}
+#f{display:flex;border-top:1px solid #e3eef0;background:#fff}
+#f input{flex:1;border:0;padding:14px;font-size:.95rem;outline:none}
+#f button{border:0;background:none;color:var(--p);font-size:1.3rem;padding:0 16px;cursor:pointer}
+@media(max-width:760px){.hero .wrap,.contact{grid-template-columns:1fr}.hero h1{font-size:2.1rem}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="demo-tag">DEMO · Clínica ficticia con asistente de citas integrado</div>
+<header><div class="wrap">
+  <a class="logo" href="#">Sonrisa<span>Dental</span></a>
+  <nav><a href="#servicios">Tratamientos</a><a href="#nosotros">Nosotros</a><a href="#opiniones">Opiniones</a><a href="#contacto">Contacto</a></nav>
+  <button class="btn" onclick="openChat('cita')">Pedir cita</button>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Tu sonrisa, en manos de expertos</h1>
+    <p>Odontología moderna, sin dolor y con trato cercano. Reserva tu primera visita gratuita en menos de un minuto con nuestro asistente.</p>
+    <div class="cta">
+      <button class="btn" onclick="openChat('cita')">📅 Reservar cita ahora</button>
+      <a class="btn alt" href="#servicios">Ver tratamientos</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="emoji">😁</div>
+    <h3>Primera visita gratuita</h3>
+    <ul><li>Revisión y diagnóstico</li><li>Presupuesto sin compromiso</li><li>Financiación hasta 24 meses</li><li>Urgencias el mismo día</li></ul>
+  </div>
+</div></div>
+
+<section id="servicios"><div class="wrap">
+  <h2>Nuestros tratamientos</h2><p class="sub">Todo lo que necesitas en un mismo lugar</p>
+  <div class="grid">
+    <div class="svc"><div class="i">🦷</div><h3>Revisión y limpieza</h3><p>Higiene profunda y chequeo completo.</p><b>Desde 45 €</b></div>
+    <div class="svc"><div class="i">✨</div><h3>Blanqueamiento</h3><p>Hasta 8 tonos más blanco en una sesión.</p><b>Desde 190 €</b></div>
+    <div class="svc"><div class="i">😬</div><h3>Ortodoncia invisible</h3><p>Alineadores discretos y cómodos.</p><b>Desde 1.900 €</b></div>
+    <div class="svc"><div class="i">🔩</div><h3>Implantes</h3><p>Solución fija y duradera.</p><b>Desde 890 €</b></div>
+    <div class="svc"><div class="i">🧒</div><h3>Odontopediatría</h3><p>Los más pequeños, sin miedo.</p><b>Desde 35 €</b></div>
+    <div class="svc"><div class="i">🚑</div><h3>Urgencias</h3><p>Dolor, golpes o piezas rotas.</p><b>Atención el mismo día</b></div>
+  </div>
+</div></section>
+
+<section id="nosotros" class="alt-bg"><div class="wrap">
+  <h2>Por qué elegirnos</h2><p class="sub">Más de 15 años cuidando sonrisas</p>
+  <div class="stats">
+    <div><b>15+</b>años de experiencia</div><div><b>12.000</b>pacientes atendidos</div>
+    <div><b>4,9★</b>valoración media</div><div><b>0</b>esperas innecesarias</div>
+  </div>
+</div></section>
+
+<section id="opiniones"><div class="wrap">
+  <h2>Lo que dicen nuestros pacientes</h2><p class="sub">&nbsp;</p>
+  <div class="grid">
+    <div class="quote"><p>“Me pusieron un implante sin enterarme. Trato excelente.”</p><strong>Laura M.</strong></div>
+    <div class="quote"><p>“Reservé por el chat a las 11 de la noche y al día siguiente ya estaba en la silla.”</p><strong>Carlos R.</strong></div>
+    <div class="quote"><p>“Mi hijo ya no tiene miedo al dentista. Gracias.”</p><strong>Ana P.</strong></div>
+  </div>
+</div></section>
+
+<section id="contacto" class="alt-bg"><div class="wrap">
+  <h2>Contacto</h2><p class="sub">Te esperamos en el centro de la ciudad</p>
+  <div class="contact">
+    <div><h3>📍 Dónde estamos</h3><p>Calle Ejemplo, 12 · 47001 Valladolid</p><br><h3>📞 Teléfono</h3><p>983 000 000</p></div>
+    <div><h3>🕘 Horario</h3><p>Lunes a viernes: 9:00–14:00 y 16:00–20:00<br>Sábados: 10:00–13:00<br>Domingos: cerrado</p></div>
+  </div>
+</div></section>
+
+<footer>© 2026 Clínica Dental Sonrisa · Página de demostración, datos ficticios</footer>
+
+<button id="fab" onclick="toggleChat()" aria-label="Abrir asistente">💬</button>
+<div id="chat" role="dialog" aria-label="Asistente de citas">
+  <div class="ch"><div class="av">🦷</div><div><b>Asistente Sonrisa</b><small>● En línea · responde al instante</small></div><button onclick="toggleChat()">✕</button></div>
+  <div id="msgs"></div>
+  <form id="f"><input id="inp" placeholder="Escribe tu mensaje…" autocomplete="off"><button>➤</button></form>
+</div>
+
+<script>
+const SERVICES={
+  "Revisión y limpieza":"45 €","Blanqueamiento":"desde 190 €","Ortodoncia invisible":"desde 1.900 €",
+  "Implantes":"desde 890 €","Odontopediatría":"desde 35 €","Urgencia":"según valoración"};
+const SLOTS=["09:00","10:00","11:00","12:00","13:00","16:00","17:00","18:00","19:00"];
+const $=id=>document.getElementById(id);
+const msgs=$('msgs');
+let st={step:'idle',data:{}};
+
+function scroll(){msgs.scrollTop=msgs.scrollHeight}
+function user(t){const d=document.createElement('div');d.className='m u';d.textContent=t;msgs.append(d);scroll()}
+function bot(t,opts,delay=450){
+  return new Promise(res=>{
+    const ty=document.createElement('div');ty.className='typing';ty.textContent='Escribiendo…';msgs.append(ty);scroll();
+    setTimeout(()=>{
+      ty.remove();
+      const d=document.createElement('div');d.className='m b';d.textContent=t;msgs.append(d);
+      if(opts){const o=document.createElement('div');o.className='opts';
+        opts.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{o.remove();handle(x)};o.append(b)});
+        msgs.append(o)}
+      scroll();res();
+    },delay);
+  });
+}
+function toggleChat(){
+  $('chat').classList.toggle('open');
+  if($('chat').classList.contains('open')&&!msgs.children.length)menu(true);
+}
+function openChat(go){
+  if(!$('chat').classList.contains('open'))toggleChat();
+  if(go==='cita'&&st.step==='idle'&&msgs.children.length<=2)startBooking();
+}
+function menu(first){
+  st={step:'idle',data:{}};
+  bot((first?'¡Hola! 👋 Soy el asistente de Clínica Sonrisa. ':'')+'¿En qué puedo ayudarte?',
+    ['📅 Pedir cita','💶 Precios','🕘 Horario','🚑 Urgencia','❌ Cancelar cita']);
+}
+function startBooking(){
+  st={step:'service',data:{}};
+  bot('Perfecto. ¿Qué tratamiento necesitas?',Object.keys(SERVICES));
+}
+function nextDays(){
+  const out=[];const d=new Date();
+  while(out.length<5){d.setDate(d.getDate()+1);if(d.getDay()!==0)out.push(new Date(d))}
+  return out;
+}
+const fmt=d=>d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+function taken(dateStr){ // huecos ocupados simulados + citas guardadas
+  const seed=[...dateStr].reduce((a,c)=>a+c.charCodeAt(0),0);
+  const t=new Set(SLOTS.filter((_,i)=>(seed+i*7)%4===0));
+  JSON.parse(localStorage.getItem('citas')||'[]').filter(c=>c.fecha===dateStr).forEach(c=>t.add(c.hora));
+  return t;
+}
+function esc(s){return s}
+
+async function handle(text){
+  user(text);
+  const t=text.toLowerCase();
+  const s=st.step;
+
+  if(s==='service'){
+    const k=Object.keys(SERVICES).find(x=>x.toLowerCase()===t)||Object.keys(SERVICES).find(x=>t.includes(x.toLowerCase().split(' ')[0]));
+    if(!k)return bot('Elige una de las opciones, por favor.',Object.keys(SERVICES));
+    st.data.servicio=k;st.step='date';
+    st.days=nextDays();
+    return bot(`${k}: ${SERVICES[k]}. ¿Qué día te viene bien?`,st.days.map(fmt));
+  }
+  if(s==='date'){
+    const d=st.days.find(x=>fmt(x)===text);
+    if(!d)return bot('Elige uno de los días propuestos.',st.days.map(fmt));
+    st.data.fecha=d.toISOString().slice(0,10);st.data.fechaTxt=fmt(d);
+    const tk=taken(st.data.fecha);
+    const free=SLOTS.filter(x=>d.getDay()===6?x<'13:01'&&x>='10:00':true).filter(x=>!tk.has(x));
+    if(!free.length){st.step='date';return bot('Ese día está completo. Prueba con otro.',st.days.map(fmt))}
+    st.step='time';
+    return bot(`Huecos libres el ${st.data.fechaTxt}:`,free);
+  }
+  if(s==='time'){
+    if(!/^\d{2}:\d{2}$/.test(text))return bot('Elige una hora de la lista.');
+    st.data.hora=text;st.step='name';
+    return bot('¿A nombre de quién reservo la cita?');
+  }
+  if(s==='name'){
+    if(text.length<2)return bot('Dime tu nombre, por favor.');
+    st.data.nombre=text;st.step='phone';
+    return bot(`Gracias, ${text.split(' ')[0]}. ¿Un teléfono de contacto?`);
+  }
+  if(s==='phone'){
+    if(text.replace(/\D/g,'').length<9)return bot('Ese teléfono no parece válido (9 dígitos).');
+    st.data.tel=text;st.step='confirm';
+    const d=st.data;
+    return bot(`Revisa tu cita:\n\n🦷 ${d.servicio}\n📅 ${d.fechaTxt}\n🕐 ${d.hora}\n👤 ${d.nombre}\n📞 ${d.tel}`,['✅ Confirmar','✏️ Cambiar']);
+  }
+  if(s==='confirm'){
+    if(t.includes('confirmar')){
+      const c=JSON.parse(localStorage.getItem('citas')||'[]');
+      const ref='SD-'+Math.random().toString(36).slice(2,7).toUpperCase();
+      c.push({...st.data,ref});localStorage.setItem('citas',JSON.stringify(c));
+      st={step:'idle',data:{}};
+      await bot(`¡Cita confirmada! 🎉\nReferencia: ${ref}\nTe enviaremos un recordatorio por SMS 24 h antes.`);
+      return bot('¿Algo más?',['📅 Pedir cita','🕘 Horario','Nada más']);
+    }
+    return startBooking();
+  }
+  if(s==='cancel'){
+    const c=JSON.parse(localStorage.getItem('citas')||'[]');
+    const i=c.findIndex(x=>x.ref.toLowerCase()===t.trim());
+    st={step:'idle',data:{}};
+    if(i<0)return bot('No encuentro esa referencia. Revísala o llama al 983 000 000.',['📅 Pedir cita','Menú']);
+    const [x]=c.splice(i,1);localStorage.setItem('citas',JSON.stringify(c));
+    return bot(`Cita del ${x.fechaTxt} a las ${x.hora} cancelada.`,['📅 Pedir cita','Nada más']);
+  }
+
+  // intents libres
+  if(/cita|reserv|pedir/.test(t))return startBooking();
+  if(/precio|cuesta|tarifa|€|coste/.test(t))
+    return bot('Precios orientativos:\n'+Object.entries(SERVICES).map(([k,v])=>`• ${k}: ${v}`).join('\n')+'\n\nLa primera visita es gratuita.',['📅 Pedir cita','Menú']);
+  if(/horario|abr|hora|cuándo|cuando/.test(t))
+    return bot('🕘 L–V 9:00–14:00 y 16:00–20:00\nSábados 10:00–13:00\nDomingos cerrado.',['📅 Pedir cita','Menú']);
+  if(/urgen|dolor|golpe|roto|sangr|muela/.test(t))
+    return bot('🚑 Atendemos urgencias el mismo día. Llama ya al 983 000 000. Si hay hinchazón en cara o cuello o fiebre alta, acude a urgencias hospitalarias.',['📅 Pedir cita','Menú']);
+  if(/cancel|anular/.test(t)){st.step='cancel';return bot('Dime la referencia de tu cita (ej. SD-AB12C).')}
+  if(/ubic|dónde|donde|direcci/.test(t))return bot('📍 Calle Ejemplo, 12, Valladolid.',['Menú']);
+  if(/gracias|nada más|adiós|adios/.test(t))return bot('¡A ti! Que tengas un gran día 😁');
+  if(t==='menú'||t==='menu'||/hola|buenas/.test(t))return menu();
+  return bot('No te he entendido bien. Puedo ayudarte con esto:',['📅 Pedir cita','💶 Precios','🕘 Horario','🚑 Urgencia']);
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();const v=$('inp').value.trim();if(!v)return;$('inp').value='';handle(v)});
+</script>
+</body>
+</html>
